@@ -1,0 +1,23 @@
+import type {NextConfig} from 'next';
+
+const nextConfig: NextConfig = {
+  /* config options here */
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  images: {
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'placehold.co',
+        // Allow any pathname, including those with query parameters for text
+        pathname: '/**', 
+      },
+    ],
+  },
+};
+
+export default nextConfig;

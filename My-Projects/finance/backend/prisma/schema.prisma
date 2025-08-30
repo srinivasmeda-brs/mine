@@ -1,0 +1,192 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  roleId    String
+  branchId  String
+  centerId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  role   Role    @relation(fields: [roleId], references: [id])
+  branch Branch  @relation(fields: [branchId], references: [id])
+  center Center? @relation(fields: [centerId], references: [id])
+
+  loans       Loan[]
+  collections Collection[]
+}
+
+model Role {
+  id              String           @id @default(uuid())
+  name            String           @unique
+  rolePermissions RolePermission[]
+
+  users User[]
+}
+
+model Permission {
+  id              Int  @id
+  name            String           @unique
+  rolePermissions RolePermission[]
+}
+
+model RolePermission {
+  id           String @id @default(uuid())
+  roleId       String
+  permissionId Int
+
+  role       Role       @relation(fields: [roleId], references: [id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+}
+
+model Branch {
+  id        String   @id @default(uuid())
+  name      String
+  location  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  createdById String
+  createdBy User @relation(fields: [createdById],references: [id])
+  customers Customer[]
+  loans     Loan[]
+  centers   Center[]
+}
+
+model Center {
+  id       String @id @default(uuid())
+  name     String
+  branchId String
+
+  branch    Branch     @relation(fields: [branchId], references: [id])
+  users     User[]
+  customers Customer[]
+  loans     Loan[]
+}
+
+model Customer {
+  id        String   @id @default(uuid())
+  branchId  String
+  centerId  String?
+  name      String
+  email     String?
+  phone     String
+  address   String
+  createdAt DateTime @default(now())
+
+  branch   Branch    @relation(fields: [branchId], references: [id])
+  center   Center?   @relation(fields: [centerId], references: [id])
+  loans    Loan[]
+  vehicles Vehicle[]
+  surities Surity[]
+}
+
+model Surity {
+  id         String @id @default(uuid())
+  customerId String
+  name       String
+  phone      String
+  relation   String
+
+  customer Customer @relation(fields: [customerId], references: [id])
+}
+
+model Vehicle {
+  id         String  @id @default(uuid())
+  customerId String
+  vehicleNo  String  @unique
+  brand      String
+  model      String
+  rcBook     String? // File upload
+  insurance  String? // File upload
+
+  customer Customer @relation(fields: [customerId], references: [id])
+  loan     Loan?
+}
+
+model Loan {
+  id           String   @id @default(uuid())
+  userId       String
+  customerId   String
+  vehicleId    String   @unique
+  branchId     String
+  centerId     String?
+  principal    Float
+  interestRate Float
+  tenure       Int
+  startDate    DateTime
+  status       String
+
+  user     User     @relation(fields: [userId], references: [id])
+  customer Customer @relation(fields: [customerId], references: [id])
+  vehicle  Vehicle  @relation(fields: [vehicleId], references: [id])
+  branch   Branch   @relation(fields: [branchId], references: [id])
+  center   Center?  @relation(fields: [centerId], references: [id])
+
+  emis      EMI[]
+  feedbacks Feedback[]
+  ledgers   Ledger[]
+}
+
+model EMI {
+  id      String   @id @default(uuid())
+  loanId  String
+  amount  Float
+  dueDate DateTime
+  status  String // 'paid', 'pending'
+
+  loan     Loan      @relation(fields: [loanId], references: [id])
+  payments Payment[]
+}
+
+model Payment {
+  id          String   @id @default(uuid())
+  emiId       String
+  mode        String
+  amount      Float
+  paymentDate DateTime
+
+  emi        EMI         @relation(fields: [emiId], references: [id])
+  collection Collection?
+}
+
+model Collection {
+  id        String   @id @default(uuid())
+  userId    String
+  paymentId String   @unique
+  channel   String?
+  comments  String?
+  date      DateTime
+
+  user    User    @relation(fields: [userId], references: [id])
+  payment Payment @relation(fields: [paymentId], references: [id])
+}
+
+model Ledger {
+  id          String   @id @default(uuid())
+  loanId      String
+  date        DateTime
+  amount      Float
+  description String
+
+  loan Loan @relation(fields: [loanId], references: [id])
+}
+
+model Feedback {
+  id       String @id @default(uuid())
+  loanId   String
+  question String
+  response String
+  marks    Int?
+
+  loan Loan @relation(fields: [loanId], references: [id])
+}

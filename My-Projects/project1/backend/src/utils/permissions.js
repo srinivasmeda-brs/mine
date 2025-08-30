@@ -1,0 +1,5 @@
+module.exports = {
+  CREATE_PATIENT: 101,
+  READ_PATIENT: 102,
+  UPDATE_PATIENT: 103,
+};
